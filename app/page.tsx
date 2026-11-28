@@ -107,14 +107,19 @@ export default function HomePage() {
       {/* Top Navbar */}
       <header className="sticky top-0 z-20 bg-slate-950/90 backdrop-blur border-b border-slate-800">
         <div className="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            title="Tải lại trang"
+            className="flex items-center gap-2 cursor-pointer select-none hover:opacity-85 transition-opacity text-left"
+          >
             <span className="text-2xl font-black tracking-tight bg-linear-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent">
               SPORTS HUB
             </span>
             <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-medium">
               LIVE & SCHEDULE
             </span>
-          </div>
+          </button>
 
           <nav className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
             {SPORTS.map((sport) => {
