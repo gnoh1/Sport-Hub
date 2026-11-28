@@ -41,25 +41,59 @@ export function adaptFootballMatches(raw: any): UnifiedMatch[] {
 
 export function adaptFootballStandings(
   raw: any,
-  upcomingRaw?: any,
+  matchesRaw?: any,
 ): UnifiedStanding[] {
   const table = raw?.standings?.[0]?.table ?? [];
-  const upcomingMatches = upcomingRaw?.matches ?? [];
+  const allMatches = matchesRaw?.matches ?? [];
+
+  // Lọc và sắp xếp các trận đã kết thúc theo thời gian tăng dần
+  const finishedMatches = allMatches
+    .filter((m: any) => m.status === "FINISHED")
+    .sort(
+      (a: any, b: any) =>
+        new Date(a.utcDate).getTime() - new Date(b.utcDate).getTime(),
+    );
+
+  // Lọc và sắp xếp các trận sắp diễn ra theo thời gian tăng dần
+  const upcomingMatches = allMatches
+    .filter((m: any) =>
+      m.status === "SCHEDULED" ? true : m.status === "TIMED",
+    )
+    .sort(
+      (a: any, b: any) =>
+        new Date(a.utcDate).getTime() - new Date(b.utcDate).getTime(),
+    );
 
   return table.map((row: any) => {
     const teamId = row.team?.id;
 
-    // Tách chuỗi phong độ "W,W,D,L,W" thành mảng ['W', 'W', 'D', 'L', 'W']
-    const formList =
-      typeof row.form === "string"
-        ? row.form
-            .split(",")
-            .map((item: string) => item.trim())
-            .filter(Boolean)
-            .slice(-5)
-        : [];
+    // 1. Lấy Form từ API nếu có, nếu null thì tự tính từ 5 trận đã đấu gần nhất
+    let formList: string[] = [];
+    if (typeof row.form === "string" && row.form.trim().length > 0) {
+      formList = row.form
+        .split(",")
+        .map((item: string) => item.trim())
+        .filter(Boolean)
+        .slice(-5);
+    } else if (teamId) {
+      const teamRecent = finishedMatches
+        .filter((m: any) =>
+          m.homeTeam?.id === teamId ? true : m.awayTeam?.id === teamId,
+        )
+        .slice(-5);
 
-    // Tìm trận đấu kế tiếp của câu lạc bộ này
+      formList = teamRecent.map((m: any) => {
+        const isHome = m.homeTeam?.id === teamId;
+        const homeGoals = m.score?.fullTime?.home ?? 0;
+        const awayGoals = m.score?.fullTime?.away ?? 0;
+
+        if (homeGoals === awayGoals) return "D";
+        if (isHome) return homeGoals > awayGoals ? "W" : "L";
+        return awayGoals > homeGoals ? "W" : "L";
+      });
+    }
+
+    // 2. Tìm đối thủ kế tiếp gần nhất
     const nextMatch = upcomingMatches.find((m: any) =>
       m.homeTeam?.id === teamId ? true : m.awayTeam?.id === teamId,
     );

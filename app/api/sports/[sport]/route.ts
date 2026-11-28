@@ -31,7 +31,7 @@ export async function GET(
             },
           ),
           fetch(
-            `${process.env.FOOTBALL_BASE_URL}/competitions/${league}/matches?status=SCHEDULED`,
+            `${process.env.FOOTBALL_BASE_URL}/competitions/${league}/matches`,
             {
               headers,
               next: { revalidate: 300 },

@@ -20,7 +20,7 @@ export default function StandingsTable({ standings, sport }: Props) {
   const getZoneBarColor = (pos: number) => {
     if (sport === "football") {
       if (pos <= 4) return "bg-sky-400"; // Nhóm dự C1
-      if (pos <= 6) return "bg-amber-400"; // Nhóm dự C2/C3
+      if (pos <= 6) return "bg-amber-400"; // Nhóm dự C2
       if (totalRows >= 15 && pos > totalRows - 3) return "bg-rose-500"; // Nhóm xuống hạng
       return "bg-transparent";
     }
@@ -236,6 +236,51 @@ export default function StandingsTable({ standings, sport }: Props) {
           </tbody>
         </table>
       </div>
+
+      {/* Chú thích phân nhóm & phong độ cho Bóng đá */}
+      {sport === "football" ? (
+        <div className="px-5 py-4 bg-slate-950/60 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-400">
+          {/* Chú thích màu phân nhóm */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-sm bg-sky-400 shrink-0" />
+              <span>Vòng bảng Champions League (C1)</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-sm bg-amber-400 shrink-0" />
+              <span>Vòng bảng Europa League (C2)</span>
+            </div>
+            {totalRows >= 15 ? (
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-sm bg-rose-500 shrink-0" />
+                <span>Nhóm xuống hạng</span>
+              </div>
+            ) : null}
+          </div>
+
+          {/* Chú thích ký hiệu Form */}
+          <div className="flex items-center gap-3 text-[11px] text-slate-500">
+            <span className="flex items-center gap-1">
+              <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 font-bold inline-flex items-center justify-center text-[9px]">
+                W
+              </span>
+              Thắng
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="w-4 h-4 rounded-full bg-slate-700 text-slate-200 font-bold inline-flex items-center justify-center text-[9px]">
+                D
+              </span>
+              Hòa
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="w-4 h-4 rounded-full bg-rose-500 text-white font-bold inline-flex items-center justify-center text-[9px]">
+                L
+              </span>
+              Bại
+            </span>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
