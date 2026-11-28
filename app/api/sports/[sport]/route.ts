@@ -19,21 +19,42 @@ export async function GET(
   try {
     // 1. BÓNG ĐÁ
     if (sport === "football") {
-      const endpoint =
-        type === "standings"
-          ? `${process.env.FOOTBALL_BASE_URL}/competitions/${league}/standings`
-          : `${process.env.FOOTBALL_BASE_URL}/competitions/${league}/matches`;
+      const headers = { "X-Auth-Token": process.env.FOOTBALL_API_KEY ?? "" };
 
-      const res = await fetch(endpoint, {
-        headers: { "X-Auth-Token": process.env.FOOTBALL_API_KEY ?? "" },
-        next: { revalidate: 300 },
-      });
+      if (type === "standings") {
+        const [standRes, matchRes] = await Promise.all([
+          fetch(
+            `${process.env.FOOTBALL_BASE_URL}/competitions/${league}/standings`,
+            {
+              headers,
+              next: { revalidate: 300 },
+            },
+          ),
+          fetch(
+            `${process.env.FOOTBALL_BASE_URL}/competitions/${league}/matches?status=SCHEDULED`,
+            {
+              headers,
+              next: { revalidate: 300 },
+            },
+          ),
+        ]);
+
+        const standData = await standRes.json();
+        const matchData = await matchRes.json();
+        return NextResponse.json({
+          data: adaptFootballStandings(standData, matchData),
+        });
+      }
+
+      const res = await fetch(
+        `${process.env.FOOTBALL_BASE_URL}/competitions/${league}/matches`,
+        {
+          headers,
+          next: { revalidate: 300 },
+        },
+      );
       const data = await res.json();
-      const formatted =
-        type === "standings"
-          ? adaptFootballStandings(data)
-          : adaptFootballMatches(data);
-      return NextResponse.json({ data: formatted });
+      return NextResponse.json({ data: adaptFootballMatches(data) });
     }
 
     // 2. BÓNG RỔ

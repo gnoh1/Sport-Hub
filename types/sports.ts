@@ -9,29 +9,34 @@ export interface TeamInfo {
   score?: number | string | null;
 }
 
-// Chuẩn hóa lịch thi đấu & kết quả cho cả 4 môn
 export interface UnifiedMatch {
   id: string;
   sport: SportType;
   league: string;
   round?: string;
-  startTime: string; // Chuỗi thời gian ISO UTC
+  startTime: string;
   status: MatchStatus;
   homeTeam: TeamInfo;
-  awayTeam?: TeamInfo; // F1 không có đội khách nên để tùy chọn (?)
-  venue?: string; // Sân vận động hoặc Trường đua F1
+  awayTeam?: TeamInfo;
+  venue?: string;
 }
 
-// Chuẩn hóa bảng xếp hạng
 export interface UnifiedStanding {
   position: number;
   name: string;
   logo?: string;
-  subtitle?: string; // Tên đội đua (với F1) hoặc khu vực
+  subtitle?: string;
   played: number;
   won: number;
   draw?: number;
   lost?: number;
-  diff?: string | number; // Hiệu số bàn thắng/điểm
+  goalsFor?: number;
+  goalsAgainst?: number;
+  diff?: string | number;
   points: number;
+  form?: string[];
+  nextOpponent?: {
+    name: string;
+    logo?: string;
+  };
 }

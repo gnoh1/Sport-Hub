@@ -9,81 +9,228 @@ export default function StandingsTable({ standings, sport }: Props) {
   if (!standings.length) {
     return (
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 text-center text-slate-400">
-        Hiện chưa hỗ trợ bảng xếp hạng tự động cho môn này từ nguồn API miễn
-        phí.
+        Hiện chưa có dữ liệu bảng xếp hạng cho giải đấu này.
       </div>
     );
   }
 
+  const totalRows = standings.length;
+
+  // Vạch màu phân nhóm thứ hạng ở mép trái từng hàng
+  const getZoneBarColor = (pos: number) => {
+    if (sport === "football") {
+      if (pos <= 4) return "bg-sky-400"; // Nhóm dự C1
+      if (pos <= 6) return "bg-amber-400"; // Nhóm dự C2/C3
+      if (totalRows >= 15 && pos > totalRows - 3) return "bg-rose-500"; // Nhóm xuống hạng
+      return "bg-transparent";
+    }
+    if (pos <= 3) return "bg-sky-400";
+    return "bg-transparent";
+  };
+
+  // Huy hiệu tròn W / D / L cho cột Form
+  const renderFormBadge = (result: string, idx: number) => {
+    const code = result.toUpperCase();
+    let badgeStyle = "bg-slate-700 text-slate-200";
+    if (code === "W") badgeStyle = "bg-emerald-500 text-slate-950";
+    if (code === "L") badgeStyle = "bg-rose-500 text-white";
+
+    return (
+      <span
+        key={idx}
+        className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[11px] font-bold ${badgeStyle}`}
+      >
+        {code}
+      </span>
+    );
+  };
+
+  const getEntityHeader = () => {
+    if (sport === "f1") return "Tay đua";
+    if (sport === "lol") return "Đội tuyển";
+    return "Team";
+  };
+
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+    <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
       <div className="overflow-x-auto">
-        <table className="w-full text-sm text-left text-slate-300">
-          <thead className="text-xs uppercase bg-slate-800/80 text-slate-400 border-b border-slate-800">
-            <tr>
-              <th className="px-4 py-3 w-12 text-center">#</th>
-              <th className="px-4 py-3">
-                {sport === "f1" ? "Tay đua" : "Câu lạc bộ"}
-              </th>
-              {sport === "f1" ? (
+        <table className="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr className="text-xs font-medium text-slate-400 border-b border-slate-800/90">
+              <th className="py-4 pl-5 pr-2 w-16">Pos</th>
+              <th className="py-4 px-3 min-w-52.5">{getEntityHeader()}</th>
+
+              {sport === "football" ? (
                 <>
-                  <th className="px-4 py-3">Đội đua</th>
-                  <th className="px-4 py-3 text-center">Chặng thắng</th>
+                  <th className="py-4 px-3 text-center w-12">Pl</th>
+                  <th className="py-4 px-3 text-center w-12">W</th>
+                  <th className="py-4 px-3 text-center w-12">D</th>
+                  <th className="py-4 px-3 text-center w-12">L</th>
+                  <th className="py-4 px-3 text-center w-12">GF</th>
+                  <th className="py-4 px-3 text-center w-12">GA</th>
+                  <th className="py-4 px-3 text-center w-12">GD</th>
+                  <th className="py-4 px-4 text-center w-14 text-slate-200 font-semibold">
+                    Pts
+                  </th>
+                  <th className="py-4 px-4 text-center min-w-41.25">Form</th>
+                  <th className="py-4 pl-3 pr-5 text-center w-16">Next</th>
+                </>
+              ) : sport === "f1" ? (
+                <>
+                  <th className="py-4 px-4">Đội đua</th>
+                  <th className="py-4 px-4 text-center">Chặng thắng</th>
+                  <th className="py-4 pl-3 pr-5 text-center text-slate-200 font-semibold">
+                    Pts
+                  </th>
                 </>
               ) : (
                 <>
-                  <th className="px-4 py-3 text-center">Trận</th>
-                  <th className="px-4 py-3 text-center">T</th>
-                  <th className="px-4 py-3 text-center">H</th>
-                  <th className="px-4 py-3 text-center">B</th>
-                  <th className="px-4 py-3 text-center">HS</th>
+                  <th className="py-4 px-3 text-center w-14">Pl</th>
+                  <th className="py-4 px-3 text-center w-14">W</th>
+                  <th className="py-4 px-3 text-center w-14">L</th>
+                  {sport === "basketball" ? (
+                    <th className="py-4 px-3 text-center w-16">Diff</th>
+                  ) : null}
+                  <th className="py-4 pl-3 pr-5 text-center w-20 text-slate-200 font-semibold">
+                    {sport === "basketball" ? "Win %" : "Pts"}
+                  </th>
                 </>
               )}
-              <th className="px-4 py-3 text-center font-bold text-white">
-                Điểm
-              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/70">
+
+          <tbody className="divide-y divide-slate-800/60">
             {standings.map((row) => (
               <tr
-                key={row.position}
-                className="hover:bg-slate-800/40 transition-colors"
+                key={`${row.position}-${row.name}`}
+                className="relative hover:bg-slate-800/40 transition-colors group"
               >
-                <td className="px-4 py-3 text-center font-bold text-slate-400">
-                  {row.position}
+                {/* Cột Thứ hạng + Vạch màu phân nhóm */}
+                <td className="py-3.5 pl-5 pr-2 relative">
+                  <span
+                    className={`absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r ${getZoneBarColor(
+                      row.position,
+                    )}`}
+                  />
+                  <div className="flex items-center gap-3">
+                    <span className="font-bold text-slate-100 w-5 text-center">
+                      {row.position}
+                    </span>
+                    <span className="text-slate-600 text-xs select-none">
+                      –
+                    </span>
+                  </div>
                 </td>
-                <td className="px-4 py-3 font-medium text-white flex items-center gap-3">
-                  {row.logo ? (
-                    <img
-                      src={row.logo}
-                      alt={row.name}
-                      className="w-6 h-6 object-contain"
-                    />
-                  ) : null}
-                  <span>{row.name}</span>
+
+                {/* Cột Tên đội + Logo */}
+                <td className="py-3.5 px-3">
+                  <div className="flex items-center gap-3.5">
+                    {row.logo ? (
+                      <img
+                        src={row.logo}
+                        alt={row.name}
+                        className="w-7 h-7 object-contain shrink-0"
+                      />
+                    ) : (
+                      <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-400 shrink-0">
+                        {row.name.charAt(0)}
+                      </div>
+                    )}
+                    <span className="font-semibold text-slate-100 group-hover:text-white transition-colors">
+                      {row.name}
+                    </span>
+                    {row.subtitle && sport === "basketball" ? (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                        {row.subtitle}
+                      </span>
+                    ) : null}
+                  </div>
                 </td>
-                {sport === "f1" ? (
+
+                {/* Các cột chỉ số theo từng môn */}
+                {sport === "football" ? (
                   <>
-                    <td className="px-4 py-3 text-slate-400">{row.subtitle}</td>
-                    <td className="px-4 py-3 text-center">{row.won}</td>
+                    <td className="py-3.5 px-3 text-center text-slate-300">
+                      {row.played}
+                    </td>
+                    <td className="py-3.5 px-3 text-center text-slate-300">
+                      {row.won}
+                    </td>
+                    <td className="py-3.5 px-3 text-center text-slate-300">
+                      {row.draw}
+                    </td>
+                    <td className="py-3.5 px-3 text-center text-slate-300">
+                      {row.lost}
+                    </td>
+                    <td className="py-3.5 px-3 text-center text-slate-300">
+                      {row.goalsFor ?? 0}
+                    </td>
+                    <td className="py-3.5 px-3 text-center text-slate-300">
+                      {row.goalsAgainst ?? 0}
+                    </td>
+                    <td className="py-3.5 px-3 text-center text-slate-300">
+                      {row.diff}
+                    </td>
+                    <td className="py-3.5 px-4 text-center font-extrabold text-white text-base">
+                      {row.points}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center justify-center gap-1.5">
+                        {row.form && row.form.length > 0 ? (
+                          row.form.map((res, i) => renderFormBadge(res, i))
+                        ) : (
+                          <span className="text-xs text-slate-600">—</span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="py-3.5 pl-3 pr-5">
+                      <div className="flex items-center justify-center">
+                        {row.nextOpponent?.logo ? (
+                          <img
+                            src={row.nextOpponent.logo}
+                            alt={row.nextOpponent.name}
+                            title={`Đối thủ tiếp theo: ${row.nextOpponent.name}`}
+                            className="w-6 h-6 object-contain"
+                          />
+                        ) : (
+                          <span className="text-xs text-slate-600">—</span>
+                        )}
+                      </div>
+                    </td>
+                  </>
+                ) : sport === "f1" ? (
+                  <>
+                    <td className="py-3.5 px-4 text-slate-400">
+                      {row.subtitle}
+                    </td>
+                    <td className="py-3.5 px-4 text-center text-slate-300">
+                      {row.won}
+                    </td>
+                    <td className="py-3.5 pl-3 pr-5 text-center font-extrabold text-white text-base">
+                      {row.points}
+                    </td>
                   </>
                 ) : (
                   <>
-                    <td className="px-4 py-3 text-center">{row.played}</td>
-                    <td className="px-4 py-3 text-center text-emerald-400">
+                    <td className="py-3.5 px-3 text-center text-slate-300">
+                      {row.played}
+                    </td>
+                    <td className="py-3.5 px-3 text-center text-slate-300">
                       {row.won}
                     </td>
-                    <td className="px-4 py-3 text-center">{row.draw}</td>
-                    <td className="px-4 py-3 text-center text-rose-400">
+                    <td className="py-3.5 px-3 text-center text-slate-300">
                       {row.lost}
                     </td>
-                    <td className="px-4 py-3 text-center">{row.diff}</td>
+                    {sport === "basketball" ? (
+                      <td className="py-3.5 px-3 text-center text-slate-300">
+                        {row.diff}
+                      </td>
+                    ) : null}
+                    <td className="py-3.5 pl-3 pr-5 text-center font-extrabold text-white text-base">
+                      {sport === "basketball" ? `${row.points}%` : row.points}
+                    </td>
                   </>
                 )}
-                <td className="px-4 py-3 text-center font-extrabold text-sky-400">
-                  {row.points}
-                </td>
               </tr>
             ))}
           </tbody>

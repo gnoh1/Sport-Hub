@@ -1,7 +1,8 @@
 import { UnifiedMatch, UnifiedStanding, MatchStatus } from "@/types/sports";
 
 function mapFootballStatus(status: string): MatchStatus {
-  if (status === "IN_PLAY" || status === "PAUSED") return "LIVE";
+  if (status === "IN_PLAY") return "LIVE";
+  if (status === "PAUSED") return "LIVE";
   if (status === "FINISHED") return "FINISHED";
   return "UPCOMING";
 }
@@ -16,7 +17,6 @@ export function adaptFootballMatches(raw: any): UnifiedMatch[] {
   return raw.matches
     .filter((m: any) => {
       const matchTime = new Date(m.utcDate).getTime();
-      // Giữ lại các trận trong khoảng 7 ngày trước đến 30 ngày tới
       return matchTime >= now - sevenDaysMs && matchTime <= now + thirtyDaysMs;
     })
     .map((m: any) => ({
@@ -39,18 +39,57 @@ export function adaptFootballMatches(raw: any): UnifiedMatch[] {
     }));
 }
 
-export function adaptFootballStandings(raw: any): UnifiedStanding[] {
+export function adaptFootballStandings(
+  raw: any,
+  upcomingRaw?: any,
+): UnifiedStanding[] {
   const table = raw?.standings?.[0]?.table ?? [];
-  return table.map((row: any) => ({
-    position: row.position,
-    name: row.team?.shortName ?? row.team?.name,
-    logo: row.team?.crest,
-    played: row.playedGames,
-    won: row.won,
-    draw: row.draw,
-    lost: row.lost,
-    diff:
-      row.goalDifference > 0 ? `+${row.goalDifference}` : row.goalDifference,
-    points: row.points,
-  }));
+  const upcomingMatches = upcomingRaw?.matches ?? [];
+
+  return table.map((row: any) => {
+    const teamId = row.team?.id;
+
+    // Tách chuỗi phong độ "W,W,D,L,W" thành mảng ['W', 'W', 'D', 'L', 'W']
+    const formList =
+      typeof row.form === "string"
+        ? row.form
+            .split(",")
+            .map((item: string) => item.trim())
+            .filter(Boolean)
+            .slice(-5)
+        : [];
+
+    // Tìm trận đấu kế tiếp của câu lạc bộ này
+    const nextMatch = upcomingMatches.find((m: any) =>
+      m.homeTeam?.id === teamId ? true : m.awayTeam?.id === teamId,
+    );
+
+    let nextOpponent = undefined;
+    if (nextMatch) {
+      const isHome = nextMatch.homeTeam?.id === teamId;
+      const opp = isHome ? nextMatch.awayTeam : nextMatch.homeTeam;
+      if (opp) {
+        nextOpponent = {
+          name: opp.shortName ?? opp.name ?? "TBD",
+          logo: opp.crest,
+        };
+      }
+    }
+
+    return {
+      position: row.position,
+      name: row.team?.name ?? row.team?.shortName,
+      logo: row.team?.crest,
+      played: row.playedGames,
+      won: row.won,
+      draw: row.draw,
+      lost: row.lost,
+      goalsFor: row.goalsFor,
+      goalsAgainst: row.goalsAgainst,
+      diff: row.goalDifference,
+      points: row.points,
+      form: formList,
+      nextOpponent,
+    };
+  });
 }
