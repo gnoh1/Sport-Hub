@@ -25,3 +25,15 @@ export function formatVietnamTime(isoString: string): {
 
   return { time, date };
 }
+export function getVietnamDateKey(isoString: string): string {
+  const dateObj = new Date(isoString);
+  if (Number.isNaN(dateObj.getTime())) return "";
+
+  // Trả về định dạng YYYY-MM-DD theo giờ Việt Nam
+  return new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(dateObj);
+}

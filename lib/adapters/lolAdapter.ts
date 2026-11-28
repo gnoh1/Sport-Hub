@@ -1,4 +1,4 @@
-import { UnifiedMatch, MatchStatus } from "@/types/sports";
+import { UnifiedMatch, UnifiedStanding, MatchStatus } from "@/types/sports";
 
 function mapLolStatus(status: string): MatchStatus {
   if (status === "running") return "LIVE";
@@ -19,22 +19,40 @@ export function adaptLolMatches(raw: any): UnifiedMatch[] {
     return {
       id: String(m.id),
       sport: "lol",
-      league: m.league?.name || "LoL Esports",
-      round: `BO${m.number_of_games || 1}`,
-      startTime: m.begin_at || m.scheduled_at,
+      league: m.league?.name ?? "LoL Esports",
+      round: `BO${m.number_of_games ?? 1}`,
+      startTime: m.begin_at ?? m.scheduled_at,
       status: mapLolStatus(m.status),
       homeTeam: {
-        name: team1?.name || "TBD",
+        name: team1?.name ?? "TBD",
         shortName: team1?.acronym,
-        logo: team1?.image_url || m.league?.image_url,
+        logo: team1?.image_url ?? m.league?.image_url,
         score: score1,
       },
       awayTeam: {
-        name: team2?.name || "TBD",
+        name: team2?.name ?? "TBD",
         shortName: team2?.acronym,
-        logo: team2?.image_url || m.league?.image_url,
+        logo: team2?.image_url ?? m.league?.image_url,
         score: score2,
       },
+    };
+  });
+}
+
+export function adaptLolStandings(raw: any): UnifiedStanding[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((item: any, index: number) => {
+    const wins = item.wins ?? 0;
+    const losses = item.losses ?? 0;
+
+    return {
+      position: item.rank ?? index + 1,
+      name: item.team?.name ?? "Unknown Team",
+      logo: item.team?.image_url,
+      played: item.total ?? wins + losses,
+      won: wins,
+      lost: losses,
+      points: wins * 3,
     };
   });
 }
