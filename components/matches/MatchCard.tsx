@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { UnifiedMatch } from "@/types/sports";
 import { formatVietnamTime } from "@/lib/utils";
-import { Calendar, Clock, MapPin } from "lucide-react";
+import { Calendar, Clock, MapPin, ChevronRight } from "lucide-react";
 
 export default function MatchCard({ match }: { match: UnifiedMatch }) {
   const { time, date } = formatVietnamTime(match.startTime);
@@ -22,8 +23,14 @@ export default function MatchCard({ match }: { match: UnifiedMatch }) {
 
   const badge = statusConfig[match.status];
 
-  return (
-    <div className="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-xl p-4 transition-all shadow-sm">
+  const cardInner = (
+    <div
+      className={`bg-slate-900 border border-slate-800 rounded-xl p-4 transition-all shadow-sm ${
+        match.sport === "f1"
+          ? "hover:border-sky-500/60 hover:bg-slate-900/80 cursor-pointer group"
+          : "hover:border-slate-700"
+      }`}
+    >
       {/* Header thẻ: Tên giải, vòng đấu & Trạng thái */}
       <div className="flex items-center justify-between text-xs text-slate-400 mb-3 pb-2 border-b border-slate-800/80">
         <div className="flex items-center gap-2 font-medium text-slate-300">
@@ -33,7 +40,7 @@ export default function MatchCard({ match }: { match: UnifiedMatch }) {
           ) : null}
         </div>
         <span
-          className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badge.style}`}
+          className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${badge.style}`}
         >
           {badge.label}
         </span>
@@ -41,16 +48,19 @@ export default function MatchCard({ match }: { match: UnifiedMatch }) {
 
       {/* Nội dung chính: Phân nhánh F1 và các môn đối kháng */}
       {match.sport === "f1" ? (
-        <div className="py-2">
-          <h3 className="text-lg font-bold text-white">
-            {match.homeTeam.name}
-          </h3>
-          <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-slate-400">
-            <span className="flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-rose-500" />
-              {match.venue ?? match.homeTeam.shortName}
-            </span>
+        <div className="py-2 flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-lg font-bold text-white group-hover:text-sky-400 transition-colors">
+              {match.homeTeam.name}
+            </h3>
+            <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-slate-400">
+              <span className="flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-rose-500 shrink-0" />
+                {match.venue ?? match.homeTeam.shortName}
+              </span>
+            </div>
           </div>
+          <ChevronRight className="w-5 h-5 text-slate-600 group-hover:text-sky-400 group-hover:translate-x-0.5 transition-all shrink-0" />
         </div>
       ) : (
         <div className="grid grid-cols-11 items-center gap-2 py-2">
@@ -120,4 +130,18 @@ export default function MatchCard({ match }: { match: UnifiedMatch }) {
       </div>
     </div>
   );
+
+  if (match.sport === "f1") {
+    const parts = match.id.split("-");
+    const season = parts[1] ?? "2026";
+    const round = parts[2] ?? "1";
+
+    return (
+      <Link href={`/f1/${season}/${round}`} className="block">
+        {cardInner}
+      </Link>
+    );
+  }
+
+  return cardInner;
 }
