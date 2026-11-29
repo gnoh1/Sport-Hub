@@ -16,18 +16,18 @@ type DateFilterType =
   | "CUSTOM";
 
 const SPORTS: { id: SportType; label: string; icon: string }[] = [
-  { id: "football", label: "Bóng đá", icon: "⚽" },
-  { id: "basketball", label: "Bóng rổ (NBA)", icon: "🏀" },
-  { id: "f1", label: "Công thức 1", icon: "🏎️" },
-  { id: "lol", label: "Liên Minh Huyền Thoại", icon: "🎮" },
+  { id: "football", label: "Football", icon: "⚽" },
+  { id: "basketball", label: "NBA", icon: "🏀" },
+  { id: "f1", label: "F1", icon: "🏎️" },
+  { id: "lol", label: "League Of Legends", icon: "🎮" },
 ];
 
 const FOOTBALL_LEAGUES = [
-  { code: "PL", name: "Ngoại hạng Anh (Premier League)" },
-  { code: "CL", name: "Cúp C1 (Champions League)" },
-  { code: "PD", name: "La Liga (Tây Ban Nha)" },
-  { code: "BL1", name: "Bundesliga (Đức)" },
-  { code: "SA", name: "Serie A (Ý)" },
+  { code: "PL", name: "Premier League" },
+  { code: "CL", name: "Champions League" },
+  { code: "PD", name: "La Liga" },
+  { code: "BL1", name: "Bundesliga" },
+  { code: "SA", name: "Serie A" },
 ];
 
 export default function HomePage() {
