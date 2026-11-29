@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useState, useEffect, use } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -53,8 +53,12 @@ function getVietnamSessionParts(isoString: string, durationMinutes: number) {
   return { day, month, startTime, endTime, isFinished };
 }
 
-export default function F1RaceDetailPage() {
-  const params = useParams<{ season: string; round: string }>();
+export default function F1RaceDetailPage({
+  params,
+}: {
+  params: Promise<{ season: string; round: string }>;
+}) {
+  const { season, round } = use(params);
   const router = useRouter();
 
   const [raceData, setRaceData] = useState<any>(null);
@@ -69,9 +73,7 @@ export default function F1RaceDetailPage() {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(
-          `/api/sports/f1/${params.season}/${params.round}`,
-        );
+        const res = await fetch(`/api/sports/f1/${season}/${round}`);
         const json = await res.json();
         if (!res.ok) {
           throw new Error(json.error ?? "Lỗi tải dữ liệu chặng đua");
@@ -86,12 +88,11 @@ export default function F1RaceDetailPage() {
       }
     }
 
-    if (params.season && params.round) {
+    if (season && round) {
       loadDetail();
     }
-  }, [params.season, params.round]);
+  }, [season, round]);
 
-  // Xây dựng danh sách các phiên chạy trong cuối tuần từ dữ liệu API
   const buildSessions = (race: any): SessionItem[] => {
     if (!race) return [];
     const list: SessionItem[] = [];
@@ -167,7 +168,6 @@ export default function F1RaceDetailPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
-      {/* Thanh điều hướng trên cùng */}
       <header className="sticky top-0 z-20 bg-slate-950/90 backdrop-blur border-b border-slate-800">
         <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
           <Link
@@ -179,7 +179,7 @@ export default function F1RaceDetailPage() {
           </Link>
 
           <span className="text-xs px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-slate-400 font-medium">
-            FORMULA 1 • ROUND {params.round}
+            FORMULA 1 • ROUND {round}
           </span>
         </div>
       </header>
@@ -200,7 +200,6 @@ export default function F1RaceDetailPage() {
           </div>
         ) : raceData ? (
           <div className="space-y-6">
-            {/* Tiêu đề chặng đua */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-2">
               <div>
                 <p className="text-xs font-bold tracking-widest text-sky-400 uppercase mb-1">
@@ -219,7 +218,6 @@ export default function F1RaceDetailPage() {
               </div>
             </div>
 
-            {/* Khung danh sách các phiên đua (Giống ảnh mẫu) */}
             <div className="bg-slate-900/95 border border-slate-800 rounded-xl overflow-hidden divide-y divide-slate-800/80 shadow-sm">
               {sessions.map((session) => {
                 const { day, month, startTime, endTime, isFinished } =
@@ -239,9 +237,7 @@ export default function F1RaceDetailPage() {
                     className="transition-colors hover:bg-slate-800/30"
                   >
                     <div className="px-5 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      {/* Cột trái: Ngày tháng + Đường kẻ dọc + Cờ + Tên phiên + Giờ */}
                       <div className="flex items-center gap-5 sm:gap-7">
-                        {/* Ngày & Tháng */}
                         <div className="w-12 text-center shrink-0">
                           <div className="text-xl font-black text-white leading-none">
                             {day}
@@ -251,10 +247,8 @@ export default function F1RaceDetailPage() {
                           </div>
                         </div>
 
-                        {/* Đường kẻ dọc ngăn cách */}
                         <div className="h-10 w-px bg-slate-800 shrink-0" />
 
-                        {/* Biểu tượng cờ (nếu đã kết thúc) + Tên phiên + Khung giờ */}
                         <div className="flex items-start gap-3">
                           {isFinished ? (
                             <Flag className="w-4 h-4 text-slate-200 mt-1 shrink-0" />
@@ -276,7 +270,6 @@ export default function F1RaceDetailPage() {
                         </div>
                       </div>
 
-                      {/* Cột phải: Các nút hành động (nếu đã kết thúc) hoặc Giờ đua chính (nếu sắp diễn ra) */}
                       {isFinished ? (
                         <div className="flex flex-wrap items-center gap-6 sm:gap-10 pl-16 sm:pl-0 text-sm font-semibold">
                           {hasResults ? (
@@ -309,7 +302,6 @@ export default function F1RaceDetailPage() {
                       )}
                     </div>
 
-                    {/* Bảng kết quả mở rộng khi bấm vào Results */}
                     {isExpanded &&
                     session.key === "quali" &&
                     qualiResults.length > 0 ? (
@@ -408,7 +400,6 @@ export default function F1RaceDetailPage() {
               })}
             </div>
 
-            {/* Nút Full Schedule ở cuối trang giống ảnh mẫu */}
             <div className="pt-2 flex justify-center">
               <button
                 type="button"
