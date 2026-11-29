@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, use } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -53,12 +53,10 @@ function getVietnamSessionParts(isoString: string, durationMinutes: number) {
   return { day, month, startTime, endTime, isFinished };
 }
 
-export default function F1RaceDetailPage({
-  params,
-}: {
-  params: Promise<{ season: string; round: string }>;
-}) {
-  const { season, round } = use(params);
+function F1RaceDetailContent() {
+  const params = useParams<{ season: string; round: string }>();
+  const season = params?.season;
+  const round = params?.round;
   const router = useRouter();
 
   const [raceData, setRaceData] = useState<any>(null);
@@ -179,7 +177,7 @@ export default function F1RaceDetailPage({
           </Link>
 
           <span className="text-xs px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-slate-400 font-medium">
-            FORMULA 1 • ROUND {round}
+            FORMULA 1 • ROUND {round ?? ""}
           </span>
         </div>
       </header>
@@ -413,5 +411,21 @@ export default function F1RaceDetailPage({
         ) : null}
       </main>
     </div>
+  );
+}
+
+export default function F1RaceDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center">
+          <div className="text-sm text-slate-400 animate-pulse">
+            Đang tải thông tin chặng đua...
+          </div>
+        </div>
+      }
+    >
+      <F1RaceDetailContent />
+    </Suspense>
   );
 }
