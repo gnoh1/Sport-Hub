@@ -26,6 +26,8 @@ export interface UnifiedStanding {
   name: string;
   logo?: string;
   subtitle?: string;
+  nationality?: string;
+  season?: string;
   played: number;
   won: number;
   draw?: number;
